@@ -1,0 +1,240 @@
+{
+  "name": "carga_raw_bikestore",
+  "max_concurrent_runs": 1,
+  "parameters": [
+    {
+      "name": "sistema",
+      "default": "Bike Store Vendas"
+    },
+    {
+      "name": "catalogo",
+      "default": "dbw_bikestore"
+    },
+    {
+      "name": "esquema_controle",
+      "default": "controle_carga"
+    },
+    {
+      "name": "esquema",
+      "default": "raw"
+    }
+  ],
+  "tasks": [
+    {
+      "task_key": "verifica_carga",
+      "notebook_task": {
+        "notebook_path": "__PASTA_PROJETO__/controle/verifica_carga",
+        "source": "WORKSPACE",
+        "base_parameters": {}
+      },
+      "disable_auto_optimization": true
+    },
+    {
+      "task_key": "carga_ativa",
+      "depends_on": [
+        {
+          "task_key": "verifica_carga"
+        }
+      ],
+      "condition_task": {
+        "op": "EQUAL_TO",
+        "left": "{{tasks.verifica_carga.values.status_carga}}",
+        "right": "2"
+      }
+    },
+    {
+      "task_key": "raw_brands",
+      "depends_on": [
+        {
+          "task_key": "carga_ativa",
+          "outcome": "true"
+        }
+      ],
+      "notebook_task": {
+        "notebook_path": "__PASTA_PROJETO__/controle/executa_processo",
+        "source": "WORKSPACE",
+        "base_parameters": {
+          "processo": "raw_brands"
+        }
+      },
+      "disable_auto_optimization": true
+    },
+    {
+      "task_key": "raw_categories",
+      "depends_on": [
+        {
+          "task_key": "carga_ativa",
+          "outcome": "true"
+        }
+      ],
+      "notebook_task": {
+        "notebook_path": "__PASTA_PROJETO__/controle/executa_processo",
+        "source": "WORKSPACE",
+        "base_parameters": {
+          "processo": "raw_categories"
+        }
+      },
+      "disable_auto_optimization": true
+    },
+    {
+      "task_key": "raw_customers",
+      "depends_on": [
+        {
+          "task_key": "carga_ativa",
+          "outcome": "true"
+        }
+      ],
+      "notebook_task": {
+        "notebook_path": "__PASTA_PROJETO__/controle/executa_processo",
+        "source": "WORKSPACE",
+        "base_parameters": {
+          "processo": "raw_customers"
+        }
+      },
+      "disable_auto_optimization": true
+    },
+    {
+      "task_key": "raw_products",
+      "depends_on": [
+        {
+          "task_key": "carga_ativa",
+          "outcome": "true"
+        }
+      ],
+      "notebook_task": {
+        "notebook_path": "__PASTA_PROJETO__/controle/executa_processo",
+        "source": "WORKSPACE",
+        "base_parameters": {
+          "processo": "raw_products"
+        }
+      },
+      "disable_auto_optimization": true
+    },
+    {
+      "task_key": "raw_stores",
+      "depends_on": [
+        {
+          "task_key": "carga_ativa",
+          "outcome": "true"
+        }
+      ],
+      "notebook_task": {
+        "notebook_path": "__PASTA_PROJETO__/controle/executa_processo",
+        "source": "WORKSPACE",
+        "base_parameters": {
+          "processo": "raw_stores"
+        }
+      },
+      "disable_auto_optimization": true
+    },
+    {
+      "task_key": "raw_staffs",
+      "depends_on": [
+        {
+          "task_key": "carga_ativa",
+          "outcome": "true"
+        }
+      ],
+      "notebook_task": {
+        "notebook_path": "__PASTA_PROJETO__/controle/executa_processo",
+        "source": "WORKSPACE",
+        "base_parameters": {
+          "processo": "raw_staffs"
+        }
+      },
+      "disable_auto_optimization": true
+    },
+    {
+      "task_key": "raw_stocks",
+      "depends_on": [
+        {
+          "task_key": "carga_ativa",
+          "outcome": "true"
+        }
+      ],
+      "notebook_task": {
+        "notebook_path": "__PASTA_PROJETO__/controle/executa_processo",
+        "source": "WORKSPACE",
+        "base_parameters": {
+          "processo": "raw_stocks"
+        }
+      },
+      "disable_auto_optimization": true
+    },
+    {
+      "task_key": "raw_orders_inc",
+      "depends_on": [
+        {
+          "task_key": "carga_ativa",
+          "outcome": "true"
+        }
+      ],
+      "notebook_task": {
+        "notebook_path": "__PASTA_PROJETO__/controle/executa_processo",
+        "source": "WORKSPACE",
+        "base_parameters": {
+          "processo": "raw_orders_inc"
+        }
+      },
+      "disable_auto_optimization": true
+    },
+    {
+      "task_key": "raw_order_items",
+      "depends_on": [
+        {
+          "task_key": "carga_ativa",
+          "outcome": "true"
+        }
+      ],
+      "notebook_task": {
+        "notebook_path": "__PASTA_PROJETO__/controle/executa_processo",
+        "source": "WORKSPACE",
+        "base_parameters": {
+          "processo": "raw_order_items"
+        }
+      },
+      "disable_auto_optimization": true
+    },
+    {
+      "task_key": "finaliza_carga",
+      "depends_on": [
+        {
+          "task_key": "raw_brands"
+        },
+        {
+          "task_key": "raw_categories"
+        },
+        {
+          "task_key": "raw_customers"
+        },
+        {
+          "task_key": "raw_products"
+        },
+        {
+          "task_key": "raw_stores"
+        },
+        {
+          "task_key": "raw_staffs"
+        },
+        {
+          "task_key": "raw_stocks"
+        },
+        {
+          "task_key": "raw_orders_inc"
+        },
+        {
+          "task_key": "raw_order_items"
+        }
+      ],
+      "run_if": "ALL_DONE",
+      "notebook_task": {
+        "notebook_path": "__PASTA_PROJETO__/controle/finaliza_carga",
+        "source": "WORKSPACE",
+        "base_parameters": {
+          "processos": "raw_brands,raw_categories,raw_customers,raw_products,raw_stores,raw_staffs,raw_stocks,raw_orders_inc,raw_order_items"
+        }
+      },
+      "disable_auto_optimization": true
+    }
+  ]
+}
